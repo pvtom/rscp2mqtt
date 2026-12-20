@@ -22,7 +22,7 @@
 #include <regex>
 #include <mutex>
 
-#define RSCP2MQTT_VERSION       "3.44"
+#define RSCP2MQTT_VERSION       "3.45"
 
 #define AES_KEY_SIZE            32
 #define AES_BLOCK_SIZE          32
@@ -3680,17 +3680,22 @@ int main(int argc, char *argv[], char *envp[]) {
     ENV_BOOL("MQTT_AUTH", cfg.mqtt_auth);
     ENV_STRING_N("MQTT_CLIENT_ID", cfg.mqtt_client_id, 127);
     ENV_BOOL("MQTT_NO_CLIENT_ID", cfg.mqtt_no_client_id);
-    ENV_STRING("MQTT_TLS_CAFILE", cfg.mqtt_tls_cafile);
-    ENV_STRING("MQTT_TLS_CAPATH", cfg.mqtt_tls_capath);
-    ENV_STRING("MQTT_TLS_CERTFILE", cfg.mqtt_tls_certfile);
-    ENV_STRING("MQTT_TLS_KEYFILE", cfg.mqtt_tls_keyfile);
-    ENV_STRING("MQTT_TLS_PASSWORD", cfg.mqtt_tls_password);
+
+    // Issue #136
+    ENV_STRING_DUP("MQTT_TLS_CAFILE", cfg.mqtt_tls_cafile);
+    ENV_STRING_DUP("MQTT_TLS_CAPATH", cfg.mqtt_tls_capath);
+    ENV_STRING_DUP("MQTT_TLS_CERTFILE", cfg.mqtt_tls_certfile);
+    ENV_STRING_DUP("MQTT_TLS_KEYFILE", cfg.mqtt_tls_keyfile);
+    ENV_STRING_DUP("MQTT_TLS_PASSWORD", cfg.mqtt_tls_password);
+
     ENV_BOOL("MQTT_TLS", cfg.mqtt_tls);
     ENV_BOOL("MQTT_RETAIN", cfg.mqtt_retain);
     ENV_INT_RANGE("MQTT_QOS", cfg.mqtt_qos, 0, 2);
     ENV_STRING_N("PREFIX", cfg.prefix, 24);
     ENV_INT("HISTORY_START_YEAR", cfg.history_start_year);
     ENV_INT("INTERVAL", cfg.interval);
+    ENV_STRING_DUP("LOGFILE", cfg.logfile);
+    ENV_INT("LOG_LEVEL", cfg.log_level);
     ENV_BOOL("RAW_MODE", cfg.raw_mode);
     ENV_BOOL("RAW_MODE_WITH_TYPES", cfg.raw_with_types);
     ENV_BOOL("IDLE_PERIODS_V2", cfg.idle_periods_v2);
@@ -3966,6 +3971,25 @@ int main(int argc, char *argv[], char *envp[]) {
         int major, minor, revision;
         mosquitto_lib_version(&major, &minor, &revision);
         printf("libmosquitto %d.%d.%d\n", major, minor, revision);
+    }
+
+    // Issue #136
+    if (cfg.mqtt_tls && cfg.verbose) {
+	struct stat sb;
+        if (cfg.mqtt_tls_cafile) {
+            printf("MQTT_TLS_CAFILE=>%s<", cfg.mqtt_tls_cafile);
+            if ((stat(cfg.mqtt_tls_cafile, &sb) != -1) && ((sb.st_mode & S_IFMT) == S_IFREG)) printf(" found.\n"); else printf(" NOT found.\n");
+        }
+        if (cfg.mqtt_tls_capath) printf("MQTT_TLS_CAPATH=>%s<\n", cfg.mqtt_tls_capath);
+        if (cfg.mqtt_tls_certfile) {
+             printf("MQTT_TLS_CERTFILE=>%s<", cfg.mqtt_tls_certfile);
+             if ((stat(cfg.mqtt_tls_certfile, &sb) != -1) && ((sb.st_mode & S_IFMT) == S_IFREG)) printf(" found.\n"); else printf(" NOT found.\n");
+        }
+        if (cfg.mqtt_tls_keyfile) {
+             printf("MQTT_TLS_KEYFILE=>%s<", cfg.mqtt_tls_keyfile);
+             if ((stat(cfg.mqtt_tls_keyfile, &sb) != -1) && ((sb.st_mode & S_IFMT) == S_IFREG)) printf(" found.\n"); else printf(" NOT found.\n");
+        }
+        if (cfg.mqtt_tls_password) printf("MQTT_TLS_PASSWORD=>%s<\n", cfg.mqtt_tls_password);
     }
 
     if (!isatty(STDOUT_FILENO)) {

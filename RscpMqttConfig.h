@@ -23,6 +23,14 @@
         }                                             \
     } while (0)
 
+#define ENV_STRING_DUP(NAME, VAR)                     \
+    do {                                              \
+        const char *env = getenv(NAME);               \
+        if (env) {                                    \
+            VAR = strdup(env);                        \
+        }                                             \
+    } while (0)
+
 #define ENV_INT(NAME, VAR)                            \
     do {                                              \
         const char *env = getenv(NAME);               \

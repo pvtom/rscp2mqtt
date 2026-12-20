@@ -1,5 +1,9 @@
 ## Release Notes
 
+### Release v3.45 (20.12.2026)
+
+- Issue #136: Segmentation fault when using TLS encryption (Docker)
+
 ### Release v3.44 (22.11.2026)
 
 - Issue #134: e3dc/set/wallbox/discharge_battery_until fixed the range to 0..100

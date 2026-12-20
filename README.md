@@ -136,7 +136,7 @@ or to show the help page
 If everything works properly, you will see something like this:
 
 ```
-rscp2mqtt [3.44]
+rscp2mqtt [3.45]
 E3DC system >192.168.178.111:5033< user: >your E3DC user<
 MQTT broker >localhost:1883< qos = >0< retain = >✗< tls >✗< client id >r2m-4711-myhost-6a144087< prefix >e3dc<
 Requesting PVI ✓ | PM (0) | DCB ✓ (1 battery string) | Wallbox ✗ | Idle Periods V2 | Interval 2 | Autorefresh ✓ | Raw data ✓ | Watchdog ✓ | Logging OFF
